@@ -274,7 +274,15 @@ function setIcon(on){icon.className='fa-solid '+(on?'fa-volume-high':'fa-volume-
 musicToggle.addEventListener('click',()=>{
   if(isPlaying){bgMusic.pause()}else{bgMusic.play().catch(()=>{})}
   isPlaying=!isPlaying;setIcon(isPlaying)});
-
+let resumeAfterHide = false;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    if (isPlaying) { bgMusic.pause(); resumeAfterHide = true; }
+  } else if (resumeAfterHide) {
+    resumeAfterHide = false;
+    bgMusic.play().catch(() => {});
+  }
+});
 /* ---------- Envelope ---------- */
 const envelope=document.getElementById('envelope'),container=document.getElementById('envelope-container'),mainContent=document.getElementById('main-content');
 let isOpened=false,autoOpenTimer;
@@ -335,18 +343,6 @@ addEventListener('scroll',()=>{
   if(r.top<innerHeight&&r.bottom>0)sdImg.style.translate='0 '+((r.top-innerHeight/2)*-.06)+'px';
 },{passive:true});
 
-/* ---------- Add to calendar (.ics) ---------- */
-document.getElementById('cal-btn').addEventListener('click',()=>{
-  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Sayor & Mysha//Wedding//EN','BEGIN:VEVENT',
-    'UID:sayor-mysha-wedding-20261219@invitation','DTSTAMP:20261121T000000Z',
-    'DTSTART:20261219T130000Z','DTEND:20261219T180000Z',
-    'SUMMARY:Wedding of Sayor & Mysha','LOCATION:Gulshan Shooting Club\\, Gulshan\\, Dhaka',
-    'DESCRIPTION:Ceremony 7:00 PM\\, Reception & Dinner 8:00 PM\\, Celebration 10:00 PM',
-    'END:VEVENT','END:VCALENDAR'].join('\r\n');
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));
-  a.download='Sayor-Mysha-Wedding.ics';a.click();URL.revokeObjectURL(a.href);
-});
 </script>
 </body>
 </html>
